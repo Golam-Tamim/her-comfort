@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Her Comfort — For My Heart</title>
+  <style>
+    :root {
+      --bg-pink: #fff0f5;
+      --card-bg: #ffffff;
+      --primary: #ff4d8d;
+      --primary-soft: #ffe0ec;
+      --accent: #d81b60;
+      --text-dark: #3b1c2a;
+      --text-muted: #7a5464;
+      --border-soft: #ffd1e3;
+      --shadow: 0 8px 24px rgba(255, 77, 141, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Bengali', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(160deg, #fff5f8 0%, #ffe6f0 100%);
+      color: var(--text-dark);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    /* Splash Screen */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(155deg, #ff7aa8, #ff3b7f);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 999;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    #splash-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .splash-badge {
+      font-size: 54px;
+      margin-bottom: 12px;
+    }
+
+    .splash-title {
+      font-size: 32px;
+      font-weight: 800;
+    }
+
+    .splash-sub {
+      margin-top: 6px;
+      font-size: 14px;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .splash-greet {
+      margin-top: 16px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, #ff6b9d, #ff3377);
+      color: #fff;
+      padding: 20px 18px 24px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .app-name {
+      font-size: 25px;
+      font-weight: 800;
+    }
+
+    .heart-tagline {
+      font-size: 13px;
+      background: rgba(255, 255, 255, 0.22);
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 999px;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .greeting {
+      margin-top: 8px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 18px auto 0;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+      background: #fff9fb;
+      font-size: 15px;
+      color: var(--text-dark);
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #ff5c93, #e91e63);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .result-box {
+      background: var(--primary-soft);
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 14px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mood-btn {
+      border: 1.5px solid var(--border-soft);
+      background: #fff9fb;
+      border-radius: 16px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .mood-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--accent);
+    }
+
+    .mood-emoji {
+      font-size: 22px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-soft);
+      background: #fff9fb;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .entry-item {
+      background: #fff7fa;
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .entry-date {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .care-list li {
+      list-style: none;
+      background: #fff8fb;
+      border: 1px solid var(--border-soft);
+      padding: 12px 14px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .love-card {
+      background: linear-gradient(135deg, #fff0f6, #ffe3ee);
+      border: 1.5px dashed var(--primary);
+      border-radius: 18px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .love-card p {
+      font-size: 15px;
+      line-height: 1.6;
+      font-weight: 500;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1.5px solid var(--border-soft);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px 10px;
+      z-index: 20;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .nav-btn span.icon {
+      font-size: 18px;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    .status-pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Splash Screen -->
+  <div id="splash-screen">
+    <div class="splash-badge">🌸💖</div>
+    <div class="splash-title">Her Comfort</div>
+    <div class="splash-sub">For My Heart</div>
+    <div class="splash-greet">Happy Birthday, Othoii 💕</div>
+  </div>
+
+  <header class="app-header">
+    <div class="app-name">🌸 Her Comfort</div>
+    <div class="heart-tagline">For My Heart</div>
+    <div class="greeting">হ্যালো Othoii 💕 আমি আছি তোমার পাশে</div>
+  </header>
+
+  <div class="container">
+    <section id="tab-period" class="section active">
+      <div class="card">
+        <div class="card-title">🗓️ Period Tracker</div>
+        <label for="lastPeriodDate">সর্বশেষ পিরিয়ড শুরু হয়েছিল কবে?</label>
+        <input type="date" id="lastPeriodDate" />
+
+        <label for="cycleLength">সাইকেল সাধারণত কত দিনের হয়? (ডিফল্ট ২৮ দিন)</label>
+        <input type="number" id="cycleLength" value="28" min="20" max="45" />
+
+        <button class="btn" onclick="calculateCycle()">পরবর্তী তারিখ হিসাব করো & সেভ করো</button>
+        <div id="periodResult" class="result-box" style="display:none;"></div>
+      </div>
+    </section>
+
+    <section id="tab-mood" class="section">
+      <div class="card">
+        <div class="card-title">😊 Mood & Symptom Tracker</div>
+        <label>আজ তোমার মুড কেমন, Othoii?</label>
+        <div class="mood-grid" id="moodGrid">
+          <div class="mood-btn" data-mood="হাসিখুশি 😊" onclick="selectMood(this)"><span class="mood-emoji">😊</span>হাসিখুশি</div>
+          <div class="mood-btn" data-mood="ইমোশনাল 🥺" onclick="selectMood(this)"><span class="mood-emoji">🥺</span>ইমোশনাল</div>
+          <div class="mood-btn" data-mood="ক্লান্ত 😴" onclick="selectMood(this)"><span class="mood-emoji">😴</span>ক্লান্ত</div>
+          <div class="mood-btn" data-mood="ব্যথা/ক্র্যাম্প 😣" onclick="selectMood(this)"><span class="mood-emoji">😣</span>ব্যথা</div>
+          <div class="mood-btn" data-mood="বিরক্ত 😤" onclick="selectMood(this)"><span class="mood-emoji">😤</span>বিরক্ত</div>
+          <div class="mood-btn" data-mood="স্বাভাবিক 🌸" onclick="selectMood(this)"><span class="mood-emoji">🌸</span>স্বাভাবিক</div>
+        </div>
+
+        <label>শারীরিক লক্ষণগুলো বেছে নাও:</label>
+        <div class="chip-group" id="symptomChips">
+          <div class="chip" onclick="toggleChip(this)">পেটে ব্যথা</div>
+          <div class="chip" onclick="toggleChip(this)">মাথা ব্যথা</div>
+          <div class="chip" onclick="toggleChip(this)">কোমর ব্যথা</div>
+          <div class="chip" onclick="toggleChip(this)">বমি বমি ভাব</div>
+          <div class="chip" onclick="toggleChip(this)">ঘুম ঘুম ভাব</div>
+          <div class="chip" onclick="toggleChip(this)">চকলেট ক্রেভিং 🍫</div>
+        </div>
+
+        <button class="btn" onclick="saveMoodLog()">আজকের মুড ও লক্ষণ সেভ করো</button>
+        <div id="moodLogs"></div>
+      </div>
+    </section>
+
+    <section id="tab-diary" class="section">
+      <div class="card">
+        <div class="card-title">📔 Symptom Diary</div>
+        <label for="diaryNote">আজকের অনুভূতি বা কোনো ব্যথার কথা লিখে রাখো Othoii:</label>
+        <textarea id="diaryNote" rows="4" placeholder="আজ কেমন লাগছে বা কী মনে হচ্ছে এখানে লিখে রাখো..."></textarea>
+        <button class="btn" onclick="saveDiary()">ডায়েরিতে সেভ করো</button>
+        <div id="diaryList"></div>
+      </div>
+    </section>
+
+    <section id="tab-care" class="section">
+      <div class="card">
+        <div class="card-title">🌷 Self Care Guide</div>
+        <ul class="care-list">
+          <li>☕ <strong>গরম পানীয় ও হিটিং প্যাড:</strong> পেট বা কোমরে ব্যথা করলে গরম পানির সেঁক নাও এবং আদা চা বা কুসুম গরম পানি খাও।</li>
+          <li>💧 <strong>পর্যাপ্ত পানি খাও:</strong> শরীর হাইড্রেটেড রাখলে ক্লান্তি ও ব্লোটিং অনেকটা কমে যায়।</li>
+          <li>🍫 <strong>হালকা ও পুষ্টিকর খাবার:</strong> আয়রনযুক্ত খাবার, ফল এবং পরিমাণমতো ডার্ক চকলেট বা পছন্দের খাবার খেতে পারো।</li>
+          <li>💤 <strong>বিশ্রাম নাও:</strong> জোর করে কোনো কাজ করতে যেয়ো না; শরীর চাইলে একটু ঘুমিয়ে নাও।</li>
+          <li>🧘‍♀️ <strong>হালকা স্ট্রেচিং:</strong> খুব হালকা হাঁটা বা স্ট্রেচিং করলে রক্ত সঞ্চালন ভালো থাকে।</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="tab-love" class="section">
+      <div class="card">
+        <div class="card-title">💌 Personal Love Messages</div>
+        <div id="netStatus" class="status-pill"></div>
+        <p style="font-size:14px; color:var(--text-muted); margin-bottom:10px;">
+          For My Heart — Othoii, তোমার জন্য আমার পাঠানো বিশেষ কথাগুলো এখানে জমে থাকবে।
+        </p>
+
+        <label for="newLoveMsg">নতুন মেসেজ যোগ করো:</label>
+        <textarea id="newLoveMsg" rows="2" placeholder="Othoii-এর জন্য একটি মিষ্টি মেসেজ লেখো..."></textarea>
+        <button class="btn" onclick="addLoveMessage()">Love Box-এ সেভ করো</button>
+
+        <div id="loveMessagesList"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('period', this)"><span class="icon">🗓️</span>পিরিয়ড</button>
+    <button class="nav-btn" onclick="switchTab('mood', this)"><span class="icon">😊</span>মুড</button>
+    <button class="nav-btn" onclick="switchTab('diary', this)"><span class="icon">📔</span>ডায়েরি</button>
+    <button class="nav-btn" onclick="switchTab('care', this)"><span class="icon">🌷</span>কেয়ার</button>
+    <button class="nav-btn" onclick="switchTab('love', this)"><span class="icon">💌</span>লাভ বক্স</button>
+  </nav>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        if (splash) splash.classList.add('hide');
+      }, 1800);
+    });
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      btnEl.classList.add('active');
+    }
+
+    function calculateCycle() {
+      const dateVal = document.getElementById('lastPeriodDate').value;
+      const cycleLen = parseInt(document.getElementById('cycleLength').value, 10) || 28;
+      if (!dateVal) return alert('দয়া করে তারিখ নির্বাচন করো!');
+
+      const start = new Date(dateVal + 'T00:00:00');
+      const nextPeriod = new Date(start);
+      nextPeriod.setDate(start.getDate() + cycleLen);
+
+      const ovulation = new Date(nextPeriod);
+      ovulation.setDate(nextPeriod.getDate() - 14);
+
+      const data = { dateVal, cycleLen, next: nextPeriod.toDateString(), ovul: ovulation.toDateString() };
+      localStorage.setItem('othoii_period', JSON.stringify(data));
+      renderPeriod(data);
+    }
+
+    function renderPeriod(data) {
+      if (!data) return;
+      document.getElementById('lastPeriodDate').value = data.dateVal;
+      document.getElementById('cycleLength').value = data.cycleLen;
+      const box = document.getElementById('periodResult');
+      box.style.display = 'block';
+      box.innerHTML = `
+        <strong>Othoii-এর পরবর্তী পিরিয়ডের সম্ভাব্য তারিখ:</strong><br/>
+        🌸 <b>${data.next}</b><br/><br/>
+        <strong>সম্ভাব্য ওভুলেশন ডেট:</strong><br/>
+        ✨ <b>${data.ovul}</b>
+      `;
+    }
+
+    let selectedMood = '';
+    function selectMood(el) {
+      document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      selectedMood = el.getAttribute('data-mood');
+    }
+
+    function toggleChip(el) {
+      el.classList.toggle('active');
+    }
+
+    function saveMoodLog() {
+      const symptoms = Array.from(document.querySelectorAll('#symptomChips .chip.active')).map(c => c.innerText);
+      if (!selectedMood && symptoms.length === 0) {
+        return alert('অন্তত একটি মুড বা লক্ষণ বেছে নাও!');
+      }
+      const logs = JSON.parse(localStorage.getItem('othoii_moods') || '[]');
+      logs.unshift({
+        time: new Date().toLocaleString(),
+        mood: selectedMood || 'উল্লেখ করা হয়নি',
+        symptoms
+      });
+      localStorage.setItem('othoii_moods', JSON.stringify(logs));
+      renderMoods();
+    }
+
+    function renderMoods() {
+      const logs = JSON.parse(localStorage.getItem('othoii_moods') || '[]');
+      const container = document.getElementById('moodLogs');
+      container.innerHTML = logs.map(l => `
+        <div class="entry-item">
+          <div class="entry-date">${l.time}</div>
+          <div><b>মুড:</b> ${l.mood}</div>
+          ${l.symptoms.length ? `<div><b>লক্ষণ:</b> ${l.symptoms.join(', ')}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function saveDiary() {
+      const text = document.getElementById('diaryNote').value.trim();
+      if (!text) return alert('ডায়েরিতে কিছু লেখো!');
+      const notes = JSON.parse(localStorage.getItem('othoii_diary') || '[]');
+      notes.unshift({ time: new Date().toLocaleString(), text });
+      localStorage.setItem('othoii_diary', JSON.stringify(notes));
+      document.getElementById('diaryNote').value = '';
+      renderDiary();
+    }
+
+    function renderDiary() {
+      const notes = JSON.parse(localStorage.getItem('othoii_diary') || '[]');
+      const container = document.getElementById('diaryList');
+      container.innerHTML = notes.map(n => `
+        <div class="entry-item">
+          <div class="entry-date">${n.time}</div>
+          <div>${n.text}</div>
+        </div>
+      `).join('');
+    }
+
+    const defaultLoveMsgs = [
+      { time: 'For My Heart', text: 'Othoii, জন্মদিনের অনেক অনেক ভালোবাসা! তুমি ভালো থেকো, হাসিখুশি থেকো—সবসময় তোমার পাশেই আছি।' },
+      { time: 'Care Note', text: 'যখনই একটু খারাপ লাগবে বা ব্যথা করবে, নিজেকে একদম অবহেলা করবে না। পানি খেয়ো আর একটু বিশ্রাম নিও।' }
+    ];
+
+    function addLoveMessage() {
+      const input = document.getElementById('newLoveMsg');
+      const text = input.value.trim();
+      if (!text) return;
+      const msgs = JSON.parse(localStorage.getItem('othoii_love_msgs') || 'null') || defaultLoveMsgs;
+      msgs.unshift({ time: new Date().toLocaleString(), text });
+      localStorage.setItem('othoii_love_msgs', JSON.stringify(msgs));
+      input.value = '';
+      renderLoveMsgs();
+    }
+
+    function renderLoveMsgs() {
+      const msgs = JSON.parse(localStorage.getItem('othoii_love_msgs') || 'null') || defaultLoveMsgs;
+      const container = document.getElementById('loveMessagesList');
+      container.innerHTML = msgs.map(m => `
+        <div class="love-card">
+          <div class="entry-date">💖 ${m.time}</div>
+          <p>${m.text}</p>
+        </div>
+      `).join('');
+    }
+
+    function updateNetStatus() {
+      const pill = document.getElementById('netStatus');
+      if (navigator.onLine) {
+        pill.textContent = '🌐 অনলাইন মোড';
+        pill.style.background = '#e6f9ed';
+        pill.style.color = '#137333';
+      } else {
+        pill.textContent = '📴 অফলাইন মোড — সব ডেটা সেভ আছে';
+        pill.style.background = '#fff3cd';
+        pill.style.color = '#856404';
+      }
+    }
+
+    window.addEventListener('online', updateNetStatus);
+    window.addEventListener('offline', updateNetStatus);
+
+    renderPeriod(JSON.parse(localStorage.getItem('othoii_period') || 'null'));
+    renderMoods();
+    renderDiary();
+    renderLoveMsgs();
+    updateNetStatus();
+  </script>
+</body>
+</html>
